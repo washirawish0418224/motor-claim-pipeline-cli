@@ -131,6 +131,8 @@ def main():
     if args.clear:
         shutil.rmtree(Const.RESULT_DIR_PATH)
         Const.RESULT_DIR_PATH.mkdir(parents=True, exist_ok=True)
+        gitkeep_file = Const.RESULT_DIR_PATH / '.gitkeep'
+        gitkeep_file.touch()
         print(f'The directory \"{Const.RESULT_DIR_PATH}\" is successfully cleared.')
 
     if args.input:
