@@ -49,13 +49,12 @@ class Const:
     ERROR_FILE_NAME = "errors.csv"
     ERROR_CAUSE_FIELD = "error_cause"
     HEADER_ROW = [row[0] for row in csvfile(FIELD_FILE_NAME, ",", False) if row][1:]
-    RESULT_DIR_PATH = Path(__file__).parent / "result"
+    RESULT_DIR_PATH = Path(__file__).parent.parent / "result"
     LOSS_FIELD_NAME = "claim_amount"
     PREMIUM_FIELD_NAME = "premium_collected"
     CLAIM_TYPE_FIELD_NAME = "coverage_type"
     SUMMARY_FILE_NAME = "summary.txt"
     TIME_NOW = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
 
 class Record: #contains a row of record
     def __init__(self, record): #record = {'policy_number': 'MT...', ...}
@@ -82,7 +81,7 @@ class Record: #contains a row of record
             else:
                 matching = re.search(regex_pattern, field_value)
 
-            if matching == None:
+            if matching == None: 
                 self.status[0] = False
                 self.status[1][Const.ERROR_CAUSE_FIELD].append(field['field_name'])
 
@@ -128,20 +127,25 @@ def main():
 
     if len(sys.argv) == 1:
         parser.error("No argument provided.\nPlease specify any option.\nRun \"mcd.py -h\" for more information.")
+
     if args.clear:
         shutil.rmtree(Const.RESULT_DIR_PATH)
         Const.RESULT_DIR_PATH.mkdir(parents=True, exist_ok=True)
         print(f'The directory \"{Const.RESULT_DIR_PATH}\" is successfully cleared.')
+
     if args.input:
         if args.output is None:
             args.output = new_folder_name(args.input)
 
         input_valid(args.input, args.separator) #check whether the file path provided from the user is valid
+
         result_dir = create_folder(args.output, args.input) #create a new folder and return the path
-        result_summary = input_inspect(args.input, args.separator, result_dir)
-        #result_summary = [('third_party', [clm, prem, l_ratio]),..., error_row]
+        result_summary = input_inspect(args.input, args.separator, result_dir) #result_summary = [('third_party', [clm, prem, l_ratio]),..., error_row]
+
         write_summary(args.input, result_summary, result_dir)
+
         print(f"The result is successfully created in the folder \"{result_dir.name}\".\nFolder location: {result_dir}")
+
     elif not args.input and args.output:
         parser.error("Please specify the input data with the flag \"-i\"\nRun \"mcd.py -h\" for more information.")
 
@@ -160,7 +164,8 @@ def input_inspect(input, separator, result_dir):
         for row in csvfile(input, separator, True): #row = {'policy_number': 'MT...', ...}
             the_record = Record(row) #turn the record row into an object
             # the_record.status => [False, [policy_number]] 
-            #the_record.record = {'policy_number': 'MT...', ...}
+            # the_record.record = {'policy_number': 'MT...', ...}
+
             if the_record.status[0] == True:
                 cf_writer.writerow(the_record.record)
                 clm_type = the_record.record[Const.CLAIM_TYPE_FIELD_NAME]
@@ -173,7 +178,9 @@ def input_inspect(input, separator, result_dir):
             elif the_record.status[0] == False:
                 ef_writer.writerow(the_record.record | the_record.status[1])
                 error_row += 1
+
     result_dict = list(result_dict.items())
+
     for type in result_dict:
         #type = ('type', [clm, prem])
         loss_ratio = float(type[1][0]) / float(type[1][1])
@@ -265,5 +272,6 @@ def write_summary(data_flie_name, result_summary, result_dir):
             prem_amount = type[1][1]
             loss_ratio = type[1][2]
             file.write(f'Claim type \'{type_name}\':\n\t- Claim amount: {clm_amount}\n\t- Total premium collected: {prem_amount}\n\t- Loss Ratio: {loss_ratio}\n')
+
 if __name__ == "__main__":
     main()
