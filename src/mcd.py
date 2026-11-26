@@ -54,7 +54,7 @@ class Const:
     PREMIUM_FIELD_NAME = "premium_collected"
     CLAIM_TYPE_FIELD_NAME = "coverage_type"
     SUMMARY_FILE_NAME = "summary.txt"
-    TIME_NOW = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    TIME_NOW = datetime.now().strftime("%Y-%m-%d %H-%M-%S")
 
 class Record: #contains a row of record
     def __init__(self, record): #record = {'policy_number': 'MT...', ...}
@@ -136,12 +136,13 @@ def main():
         print(f'The directory \"{Const.RESULT_DIR_PATH}\" is successfully cleared.')
 
     if args.input:
+        args_input_filename = Path(args.input).name #change the input path into its real filename
+
         if args.output is None:
-            args.output = new_folder_name(args.input)
+            args.output = new_folder_name(args_input_filename)
 
         input_valid(args.input, args.separator) #check whether the file path provided from the user is valid
-
-        result_dir = create_folder(args.output, args.input) #create a new folder and return the path
+        result_dir = create_folder(args.output, args_input_filename) #create a new folder and return the path
         result_summary = input_inspect(args.input, args.separator, result_dir) #result_summary = [('third_party', [clm, prem, l_ratio]),..., error_row]
 
         write_summary(args.input, result_summary, result_dir)
@@ -223,12 +224,10 @@ def create_folder(folder_name, input_filename):
         elif folder_create == "n":
             new_f = input("Enter a new folder name:\n")
         elif folder_create == "c":
-            SystemExit()
+            raise SystemExit()
 
         result_dir = result_parent_dir / new_f
 
-    new_f = folder_name
-    result_dir = result_parent_dir / new_f
     result_dir.mkdir(parents=True, exist_ok=True)
     
     clean_file = result_dir / Const.CLEAN_FILE_NAME
