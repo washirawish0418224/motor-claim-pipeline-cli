@@ -17,3 +17,5 @@ fmi.txt
 *.egg-info/
 dist/
 build/
+
+result/
