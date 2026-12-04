@@ -11,7 +11,7 @@ from pathlib import Path
         (['mcd.py', '-i', 'sample_data/unknown.csv'], "The file \"sample_data/unknown.csv\" could not be found.", FileNotFoundError), 
         (['mcd.py', '-i', 'README.md'], "Expecting .csv file type but got .md file type instead.", TypeError),
         (['mcd.py', '-i', 'sample_data/sample.csv', '-o', 'my_new_folder'], "The result is successfully created in the folder \"my_new_folder\".", 'print'),
-        (['mcd.py', '-i', 'sample_data/sample.csv', '-o', 'existed_result'], "successfully created in the folder \"existed_result\"", 'print'),
+        (['mcd.py', '-i', 'sample_data/sample.csv', '-o', 'existed_result'], "successfully created in the folder \"new_custom_folder\"", 'print'),
         (['mcd.py', '-c'], 'is successfully cleared', 'print')
     ],
     ids=["normal",
@@ -26,7 +26,8 @@ from pathlib import Path
 def test_end2end(code, expected, test_type, monkeypatch, capsys, tmp_path):
     monkeypatch.setattr(Const, "RESULT_DIR_PATH", tmp_path / "Result")
     monkeypatch.setattr(sys, "argv", code)
-    monkeypatch.setattr("builtins.input", lambda _: "Y")
+    inputs = iter(["N", "new_custom_folder"])
+    monkeypatch.setattr("builtins.input", lambda _: next(inputs))
 
     # make a fake folder for testing existed folder error handling
     new_fake_result_dir = Const.RESULT_DIR_PATH / "existed_result"

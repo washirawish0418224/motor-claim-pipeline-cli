@@ -1,0 +1,6 @@
+policy_number,claim_date,claimant_name,vehicle_type,coverage_type,claim_amount,premium_collected,claim_status,incident_location,adjuster_id
+MT-112984,2024-03-02,Wanida Srisuk,pickup,third_party,12500.00,0.00,OPEN,Bangkok,ADJ-001
+MT-203847,2024-03-02,Nattapong Khamdi,suv,comprehensive,87300.00,70000.00,CLOSED,Nonthaburi,ADJ-002
+MT-009183,2024-03-03,Pranee Thongkum,sedan,comprehensive,31000.00,45000.00,PENDING,Chonburi,ADJ-003
+MT-774521,2024-03-03,Krit Boonsong,motorcycle,third_party,8900.00,0.00,REJECTED,Chiang Mai,ADJ-004
+MT-9999999,2024-03-04,Somchai Jaidee,sedan,comprehensive,15000.00,20000.00,CLOSED,Phuket,ADJ-005
