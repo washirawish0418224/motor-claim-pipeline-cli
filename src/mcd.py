@@ -60,7 +60,6 @@ class Record: #contains a row of record
     def __init__(self, record): #record = {'policy_number': 'MT...', ...}
         self.status = [True, {Const.ERROR_CAUSE_FIELD:[]}] # [False, {'error_cause': [policy_number]}] => mismatch pattern at policy_number 
         self.record = record
-
     @property
     def record(self):
         return self.__record
@@ -73,7 +72,9 @@ class Record: #contains a row of record
             field_value = record.get(field['field_name']) #value of each field
             regex_pattern = field['regex_pattern']
             matching = None
-            if regex_pattern == 'DATE':
+            if field_value is None:
+                matching = None
+            elif regex_pattern == 'DATE':
                 try:
                     matching = datetime.strptime(field_value, "%Y-%m-%d") #ISO 8601 only
                 except ValueError:
@@ -158,8 +159,8 @@ def input_inspect(input, separator, result_dir):
     error_file_path = result_dir / Const.ERROR_FILE_NAME
 
     with open(clean_file_path, "w") as cf, open(error_file_path, "w") as ef:
-        cf_writer = csv.DictWriter(cf, fieldnames= Const.HEADER_ROW)
-        ef_writer = csv.DictWriter(ef, fieldnames= Const.HEADER_ROW + [Const.ERROR_CAUSE_FIELD])
+        cf_writer = csv.DictWriter(cf, fieldnames= Const.HEADER_ROW, extrasaction="ignore")
+        ef_writer = csv.DictWriter(ef, fieldnames= Const.HEADER_ROW + [Const.ERROR_CAUSE_FIELD], extrasaction="ignore")
         cf_writer.writeheader()
         ef_writer.writeheader() 
         result_dict = {}
